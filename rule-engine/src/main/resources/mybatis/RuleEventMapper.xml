@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruleengine.mapper.RuleEventMapper">
+
+    <resultMap id="BaseResultMap" type="com.ruleengine.entity.RuleEvent">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="event_name" property="eventName" jdbcType="VARCHAR"/>
+        <result column="event_data" property="eventData" jdbcType="VARCHAR"/>
+        <result column="rule_id" property="ruleId" jdbcType="BIGINT"/>
+        <result column="created_at" property="createdAt" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <select id="findByEventName" resultMap="BaseResultMap">
+        SELECT id, event_name, event_data, rule_id, created_at
+        FROM rule_engine_event
+        WHERE event_name = #{eventName}
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="findByRuleId" resultMap="BaseResultMap">
+        SELECT id, event_name, event_data, rule_id, created_at
+        FROM rule_engine_event
+        WHERE rule_id = #{ruleId}
+        ORDER BY created_at DESC
+    </select>
+
+    <delete id="deleteOldEvents">
+        DELETE FROM rule_engine_event
+        WHERE created_at &lt; DATE_SUB(NOW(), INTERVAL #{days} DAY)
+    </delete>
+
+</mapper>
